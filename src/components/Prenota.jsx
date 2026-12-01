@@ -5,7 +5,7 @@ import { storyblokEditable } from '@storyblok/react/rsc';
 import { Reveal, FadeIn } from './Reveal';
 import { useSettings } from '@/components/SettingsProvider';
 import { lines } from '@/lib/utils';
-import { contattoWhatsApp } from '@/lib/analytics';
+import { contattoTelefono, contattoWhatsApp } from '@/lib/analytics';
 
 export default function Prenota({ blok }) {
 	const settings = useSettings();
@@ -77,6 +77,7 @@ export default function Prenota({ blok }) {
 								<p className="uppercase text-depa-black/40 mb-1">Telefono</p>
 								<a
 									href={`tel:+39${String(settings.telefono).replace(/\D/g, '')}`}
+									onClick={() => contattoTelefono('numero-telefono')}
 									className="font-light underline underline-offset-4 decoration-depa-senape hover:text-depa-senape"
 								>
 									{settings.telefono}
@@ -88,6 +89,7 @@ export default function Prenota({ blok }) {
 								<p className="uppercase text-depa-black/40 mb-1">WhatsApp</p>
 								<a
 									href={`https://wa.me/${String(settings.whatsapp).replace(/\D/g, '')}`}
+									onClick={() => contattoWhatsApp('numero-whatsapp')}
 									target="_blank"
 									rel="noreferrer"
 									className="font-light underline underline-offset-4 decoration-depa-senape hover:text-depa-senape"

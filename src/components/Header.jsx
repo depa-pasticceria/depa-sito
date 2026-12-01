@@ -3,10 +3,12 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useSettings } from '@/components/SettingsProvider';
-import { imageSrc } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
+import { imageSrc, linkSezione } from '@/lib/utils';
 
 export default function Header() {
 	const settings = useSettings();
+	const percorso = usePathname();
 	const [scrolled, setScrolled] = useState(false);
 	const [open, setOpen] = useState(false);
 
@@ -26,7 +28,7 @@ export default function Header() {
 			}`}
 		>
 			<div className="mx-auto max-w-7xl px-6 md:px-10 h-20 flex items-center justify-between">
-				<a href="#top" className="relative h-9 w-28">
+				<a href={linkSezione('#top', percorso)} className="relative h-9 w-28">
 					<Image
 						src={imageSrc(
 							settings.logo,
@@ -44,7 +46,7 @@ export default function Header() {
 					{settings.menu.map((item) => (
 						<a
 							key={item._uid}
-							href={item.link}
+							href={linkSezione(item.link, percorso)}
 							className="group relative text-sm tracking-[0.15em] uppercase text-depa-panna/80 hover:text-depa-panna transition-colors"
 						>
 							{item.etichetta}
@@ -52,7 +54,7 @@ export default function Header() {
 						</a>
 					))}
 					<a
-						href={settings.cta_link}
+						href={linkSezione(settings.cta_link, percorso)}
 						className="rounded-full border border-depa-senape px-5 py-2 text-sm tracking-[0.1em] uppercase text-depa-senape hover:bg-depa-senape hover:text-depa-black transition-colors"
 					>
 						{settings.cta_etichetta}
@@ -98,7 +100,7 @@ export default function Header() {
 							].map((item) => (
 								<a
 									key={item._uid}
-									href={item.link}
+									href={linkSezione(item.link, percorso)}
 									onClick={() => setOpen(false)}
 									className="text-lg tracking-wide uppercase text-depa-panna/90"
 								>

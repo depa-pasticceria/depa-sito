@@ -30,6 +30,8 @@ export const metadata = {
 	},
 	twitter: { card: 'summary_large_image', title, description, images: ['/og.jpg'] },
 	alternates: { canonical: '/' },
+	// Verifica del dominio in Meta Business (Brand safety > Domini)
+	other: { 'facebook-domain-verification': 'kiigw1ukch0yg29iazc4hpwjkzmk60' },
 };
 
 export const viewport = {

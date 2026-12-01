@@ -1,7 +1,9 @@
+import { metaEvento } from '@/lib/meta';
+
 // Google Analytics 4 (ID di misurazione pubblico, non è un segreto).
 export const GA_ID = 'G-9LKHKDYL26';
 
-export const CHIAVE_CONSENSO = 'depa-consenso-analytics';
+export { CHIAVE_CONSENSO } from '@/lib/consenso';
 
 // Invia un evento a GA4 solo se è presente (e solo se il visitatore ha dato il consenso: ci pensa Consent Mode).
 export function evento(nome, parametri = {}) {
@@ -11,5 +13,16 @@ export function evento(nome, parametri = {}) {
 }
 
 // Contatto verso il negozio via WhatsApp: è la conversione principale del sito.
-export const contattoWhatsApp = (sorgente) =>
+// Su Meta il modulo compilato vale come Lead, il pulsante diretto come Contact.
+export function contattoWhatsApp(sorgente) {
 	evento('generate_lead', { method: 'whatsapp', lead_source: sorgente });
+	metaEvento(sorgente.startsWith('modulo') ? 'Lead' : 'Contact', {
+		content_name: sorgente,
+		content_category: 'whatsapp',
+	});
+}
+
+export function contattoTelefono(sorgente) {
+	evento('generate_lead', { method: 'telefono', lead_source: sorgente });
+	metaEvento('Contact', { content_name: sorgente, content_category: 'telefono' });
+}

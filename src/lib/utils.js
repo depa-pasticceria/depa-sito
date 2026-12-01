@@ -18,3 +18,7 @@ export const imageSrc = (asset, fallback) => {
 	if (!src) return fallback;
 	return src.startsWith('//') ? `https:${src}` : src;
 };
+
+// I link del menu puntano alle sezioni della home (#prodotti...): dalle altre pagine riportano alla home.
+export const linkSezione = (link, percorso) =>
+	percorso !== '/' && typeof link === 'string' && link.startsWith('#') ? `/${link}` : link;

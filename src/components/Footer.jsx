@@ -1,11 +1,15 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { useSettings } from '@/components/SettingsProvider';
-import { imageSrc, lines } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
+import { imageSrc, lines, linkSezione } from '@/lib/utils';
+import { riapriConsenso } from '@/lib/consenso';
 
 export default function Footer() {
 	const settings = useSettings();
+	const percorso = usePathname();
 	const navItems = [
 		...settings.menu,
 		{
@@ -36,7 +40,7 @@ export default function Footer() {
 						{navItems.map((item) => (
 							<a
 								key={item._uid}
-								href={item.link}
+								href={linkSezione(item.link, percorso)}
 								className="hover:text-depa-panna"
 							>
 								{item.etichetta}
@@ -50,9 +54,21 @@ export default function Footer() {
 					</p>
 				</div>
 
-				<p className="mt-8 pt-6 border-t border-depa-panna/5 text-[11px] text-depa-panna/60">
-					Passa a trovarci anche da: {lines(settings.zone_servite).join(' · ')}.
-				</p>
+				<div className="mt-8 pt-6 border-t border-depa-panna/5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 text-[11px] text-depa-panna/60">
+					<p>Passa a trovarci anche da: {lines(settings.zone_servite).join(' · ')}.</p>
+					<div className="flex gap-5">
+						<Link href="/privacy" className="underline underline-offset-4 decoration-depa-panna/30 hover:text-depa-panna">
+							Privacy e cookie
+						</Link>
+						<button
+							type="button"
+							onClick={riapriConsenso}
+							className="underline underline-offset-4 decoration-depa-panna/30 hover:text-depa-panna"
+						>
+							Preferenze cookie
+						</button>
+					</div>
+				</div>
 			</div>
 		</footer>
 	);

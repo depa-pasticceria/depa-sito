@@ -6,5 +6,11 @@ export default function sitemap() {
 			changeFrequency: 'weekly',
 			priority: 1,
 		},
+		{
+			url: 'https://depapastryshop.com/privacy',
+			lastModified: new Date('2026-12-01'),
+			changeFrequency: 'yearly',
+			priority: 0.1,
+		},
 	];
 }
