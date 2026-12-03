@@ -28,7 +28,7 @@ export default function Header() {
 			}`}
 		>
 			<div className="mx-auto max-w-7xl px-6 md:px-10 h-20 flex items-center justify-between">
-				<a href={linkSezione('#top', percorso)} className="relative h-9 w-28">
+				<a href={linkSezione('#top', percorso)} className="relative h-9 w-28 outline-none focus-visible:opacity-70 transition-opacity">
 					<Image
 						src={imageSrc(
 							settings.logo,

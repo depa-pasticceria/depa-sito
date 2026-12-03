@@ -9,11 +9,15 @@ import Analytics from '@/components/Analytics';
 import { museo } from '@/lib/fonts';
 import { getSettings } from '@/lib/settings';
 import { lines } from '@/lib/utils';
+import { catalogoNatale } from '@/lib/natale';
 
 const domain = 'https://depapastryshop.com';
-const title = 'Depa Pastryshop | Pasticceria artigianale a Roccapiemonte (SA)';
+// Titolo e descrizione di Natale (fino al 25/12): dopo le feste tornare a
+// 'Depa Pastryshop | Pasticceria artigianale a Roccapiemonte (SA)' e alla descrizione sotto commentata.
+const title = 'Pasticceria e panettone artigianale a Roccapiemonte | Depa Pastryshop';
 const description =
-	'Pasticceria a Roccapiemonte: sfogliatelle, babà, bignè al pistacchio, il vassoio della domenica e torte per matrimoni e cerimonie. Prenota su WhatsApp.';
+	'Panettone artigianale in sei gusti, fatto a mano a Roccapiemonte: prenotalo entro il 20 dicembre. Torrone, mostaccioli, roccocò e la pasticceria di ogni giorno.';
+// 'Pasticceria a Roccapiemonte: sfogliatelle, babà, bignè al pistacchio, il vassoio della domenica e torte per matrimoni e cerimonie. Prenota su WhatsApp.';
 
 export const metadata = {
 	metadataBase: new URL(domain),
@@ -66,6 +70,8 @@ export default async function RootLayout({ children }) {
 			name,
 		})),
 		sameAs: [settings.instagram, settings.facebook].filter(Boolean),
+		// Panettoni e dolci delle feste: da togliere dopo Natale insieme alla sezione
+		hasOfferCatalog: catalogoNatale(domain),
 	};
 
 	return (

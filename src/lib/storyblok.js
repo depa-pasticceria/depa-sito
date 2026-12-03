@@ -5,7 +5,7 @@ import Storia from '@/components/Storia';
 import Eventi from '@/components/Eventi';
 import Prenota from '@/components/Prenota';
 import Galleria from '@/components/Galleria';
-import Novita from '@/components/Novita';
+import Natale from '@/components/Natale';
 import Vassoio from '@/components/Vassoio';
 import { apiPlugin, storyblokInit } from '@storyblok/react/rsc';
 
@@ -20,7 +20,8 @@ export const getStoryblokApi = storyblokInit({
 		eventi: Eventi,
 		prenota: Prenota,
 		galleria: Galleria,
-		novita: Novita,
+		// Durante le feste il blocco "novita" della Home mostra la sezione di Natale.
+		novita: Natale,
 		vassoio: Vassoio,
 	},
 	apiOptions: {
