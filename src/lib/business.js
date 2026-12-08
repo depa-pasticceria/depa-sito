@@ -15,6 +15,9 @@ export const SEDE = {
 	geo: { lat: 40.7666468, lng: 14.6748861 },
 };
 
+// Consegne (Mauro, 8/12/2026): solo su richiesta, solo in questi due comuni, entro circa 5 km.
+export const CONSEGNE = 'Consegna su richiesta a Roccapiemonte e Castel San Giorgio.';
+
 // Chiave pubblica IndexNow: deve coincidere con il file public/<chiave>.txt
 export const INDEXNOW_KEY = 'dc6698adcc1fa8b56c6794cb0478263c';
 

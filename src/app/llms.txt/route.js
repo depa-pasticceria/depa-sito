@@ -1,6 +1,6 @@
 import { getSettings, storyVersion } from '@/lib/settings';
 import { getPage } from '@/lib/stories';
-import { DOMINIO, indirizzoCompleto, indicazioniUrl } from '@/lib/business';
+import { CONSEGNE, DOMINIO, indirizzoCompleto, indicazioniUrl } from '@/lib/business';
 import { FESTE, GUSTI, PRENOTA_ENTRO } from '@/lib/natale';
 
 // Riassunto in Markdown per gli assistenti AI (https://llmstxt.org).
@@ -47,7 +47,7 @@ export async function GET() {
 
 	out.push('## Come prenotare', '');
 	out.push(
-		'Si prenota su WhatsApp o per telefono e si ritira in negozio. Per matrimoni, battesimi e comunioni si chiedono informazioni su WhatsApp indicando occasione e numero di invitati.',
+		`Si prenota su WhatsApp o per telefono e si ritira in negozio. ${CONSEGNE} Per matrimoni, battesimi e comunioni si chiedono informazioni su WhatsApp indicando occasione e numero di invitati.`,
 		'',
 	);
 

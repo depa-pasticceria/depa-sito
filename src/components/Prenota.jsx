@@ -6,7 +6,7 @@ import { Reveal, FadeIn } from './Reveal';
 import { useSettings } from '@/components/SettingsProvider';
 import { lines } from '@/lib/utils';
 import { contattoTelefono, contattoWhatsApp, indicazioniStradali } from '@/lib/analytics';
-import { indicazioniUrl } from '@/lib/business';
+import { CONSEGNE, indicazioniUrl } from '@/lib/business';
 
 export default function Prenota({ blok }) {
 	const settings = useSettings();
@@ -79,6 +79,10 @@ export default function Prenota({ blok }) {
 								))}
 							</div>
 						)}
+						<div>
+							<p className="uppercase text-depa-black/40 mb-1">Consegne</p>
+							<p className="font-light">{CONSEGNE}</p>
+						</div>
 						{settings.telefono && (
 							<div>
 								<p className="uppercase text-depa-black/40 mb-1">Telefono</p>
