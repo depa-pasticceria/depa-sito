@@ -1,68 +1,78 @@
-// Dati di Natale 2026, usati dalla sezione in Home e dai dati strutturati per Google (layout).
-// Prezzi e gusti confermati da Mauro il 2026-12-03. Il Tradizionale va sempre per primo.
+// Sezione di Natale: i contenuti arrivano dal blocco "natale" della Home in Storyblok.
+// I valori qui sotto sono solo la riserva (Natale 2026, confermati da Mauro il 2026-12-03),
+// usati se il blocco non c'è ancora o se un campo è vuoto. Il Tradizionale va sempre per primo.
+import { assetUrl } from '@/lib/business';
 
-export const PRENOTA_ENTRO = '2026-12-20';
+import { RISERVA, GUSTI, FESTE } from '@/lib/natale-riserva.mjs';
 
-// Foto Briavisual su fondo chiaro (Pan-33, 34, 32, 30, 31, 35), fondo portato a bianco.
-// dettaglio: l'interno (Pan-18, 16, 21, 20, 19, 17), si apre al passaggio del mouse. Cioccolato 70% = Pan-19 e noci e fichi = Pan-17 da confermare con Mauro.
-export const GUSTI = [
-	{ src: 'crema-tradizionale', dettaglio: 'interno-tradizionale', nome: 'Tradizionale', prezzo: 30 },
-	{ src: 'crema-albicocca', dettaglio: 'interno-albicocca', nome: 'Albicocca Pellecchiella', prezzo: 35 },
-	{ src: 'crema-pistacchio', dettaglio: 'interno-pistacchio', nome: 'Pistacchio', prezzo: 35 },
-	{ src: 'crema-frutti-di-bosco', dettaglio: 'interno-frutti-di-bosco', nome: 'Frutti di bosco', prezzo: 35 },
-	{ src: 'crema-cioccolato', dettaglio: 'interno-cioccolato', nome: 'Cioccolato 70%', prezzo: 35 },
-	{ src: 'crema-noci-e-fichi', dettaglio: 'interno-noci-e-fichi', nome: 'Cioccolato, noci e fichi', prezzo: 35 },
-];
+export { RISERVA, GUSTI, FESTE };
 
-// Foto quadrate in dissolvenza: primi piani e dolci interi da più angolazioni (Dol Nat 18 esclusa, venuta male).
-// La prima foto di ogni dolce è quella che lo fa riconoscere subito.
-export const FESTE = [
-	{
-		nome: 'Torrone morbido',
-		gusti: 'nocciola, pistacchio, caffè, marron glacé',
-		foto: ['torrone-16.jpg', 'torrone-6.jpg', 'torrone-15.jpg', 'torrone-5.jpg', 'torrone-17.jpg', 'torrone-7.jpg', 'torrone-4.jpg'],
-	},
-	{
-		nome: 'Mostaccioli',
-		gusti: 'classico, pera e castagne, noci e fichi, limone',
-		foto: [
-			'mostaccioli-30.jpg', 'mostaccioli-27.jpg', 'mostaccioli-32.jpg', 'mostaccioli-25.jpg', 'mostaccioli-31.jpg', 'mostaccioli-24.jpg',
-			'mostaccioli-35.jpg', 'mostaccioli-29.jpg', 'mostaccioli-28.jpg', 'mostaccioli-33.jpg', 'mostaccioli-26.jpg', 'mostaccioli-34.jpg',
-		],
-	},
-	{
-		nome: 'Roccocò',
-		foto: ['roccoco-41.jpg', 'roccoco-42.jpg', 'roccoco-37.jpg', 'roccoco-39.jpg', 'roccoco-36.jpg', 'roccoco-38.jpg', 'roccoco-40.jpg'],
-	},
-];
+// Il blocco della Home che rappresenta il Natale (il vecchio "novita" usa solo la riserva).
+export const bloccoNatale = (story) =>
+	story?.content?.body?.find((b) => b.component === 'natale' || b.component === 'novita');
+
+// Unisce i campi di Storyblok alla riserva: testi, gusti con prezzi e foto, dolci delle feste.
+export function datiNatale(blok) {
+	const c = blok?.component === 'natale' ? blok : {};
+	const testi = Object.fromEntries(Object.entries(RISERVA).map(([k, v]) => [k, (c[k] || '').trim() || v]));
+	testi.prenota_entro = String(c.prenota_entro || RISERVA.prenota_entro).slice(0, 10);
+
+	const gusti = c.gusti?.length
+		? c.gusti.map((g) => ({
+				id: g._uid,
+				nome: g.nome,
+				prezzo: g.prezzo ? Number(g.prezzo) : undefined,
+				foto: assetUrl(g.foto),
+				interno: assetUrl(g.foto_interno),
+			}))
+		: GUSTI.map((g) => ({
+				id: g.src,
+				nome: g.nome,
+				prezzo: g.prezzo,
+				foto: `/images/natale/${g.src}.jpg`,
+				interno: `/images/natale/${g.dettaglio}.jpg`,
+			}));
+
+	const feste = c.dolci_feste?.length
+		? c.dolci_feste.map((d) => ({
+				id: d._uid,
+				nome: d.nome,
+				gusti: d.gusti,
+				foto: (d.foto || []).map(assetUrl).filter(Boolean),
+			}))
+		: FESTE.map((d) => ({ id: d.nome, nome: d.nome, gusti: d.gusti, foto: d.foto.map((f) => `/images/natale/feste/${f}`) }));
+
+	return { ...testi, gusti, feste };
+}
 
 // Catalogo per schema.org: Google collega i panettoni alla pasticceria e alla sua zona.
-export function catalogoNatale(domain) {
+export function catalogoNatale(domain, dati) {
 	const marca = { '@id': `${domain}/#bakery` };
+	const assoluta = (src) => (src?.startsWith('/') ? `${domain}${src}` : src);
 	return {
 		'@type': 'OfferCatalog',
-		name: 'Natale 2026: panettone artigianale e dolci delle feste',
+		name: `${dati.etichetta}: panettone artigianale e dolci delle feste`,
 		itemListElement: [
-			...GUSTI.map((g) => ({
+			...dati.gusti.map((g) => ({
 				'@type': 'Offer',
 				price: g.prezzo,
-				priceCurrency: 'EUR',
+				priceCurrency: g.prezzo ? 'EUR' : undefined,
 				availability: 'https://schema.org/PreOrder',
-				priceValidUntil: PRENOTA_ENTRO,
+				priceValidUntil: dati.prenota_entro,
 				itemOffered: {
 					'@type': 'Product',
 					name: `Panettone artigianale ${g.nome}`,
-					image: `${domain}/images/natale/${g.src}.jpg`,
+					image: assoluta(g.foto),
 					brand: marca,
 				},
 			})),
-			...FESTE.map((d) => ({
+			...dati.feste.map((d) => ({
 				'@type': 'Offer',
 				itemOffered: {
 					'@type': 'Product',
 					name: d.nome,
 					description: d.gusti ? `Gusti: ${d.gusti}` : undefined,
-					image: `${domain}/images/natale/feste/${d.foto[0]}`,
+					image: assoluta(d.foto[0]),
 					brand: marca,
 				},
 			})),

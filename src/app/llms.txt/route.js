@@ -1,7 +1,7 @@
 import { getSettings, storyVersion } from '@/lib/settings';
 import { getPage } from '@/lib/stories';
 import { CONSEGNE, DOMINIO, indirizzoCompleto, indicazioniUrl } from '@/lib/business';
-import { FESTE, GUSTI, PRENOTA_ENTRO } from '@/lib/natale';
+import { bloccoNatale, datiNatale } from '@/lib/natale';
 
 // Riassunto in Markdown per gli assistenti AI (https://llmstxt.org).
 // Si genera dagli stessi dati del sito (Storyblok + lib), quindi non va mai aggiornato a mano.
@@ -11,8 +11,6 @@ const righe = (testo = '') => testo.split('\n').map((r) => r.trim()).filter(Bool
 const pulisci = (testo = '') => righe(testo).join(' ');
 const blocco = (body, nome) => body.find((b) => b.component === nome);
 
-// Sezione di Natale fino a Santo Stefano; poi sparisce da sola.
-const FINE_NATALE = new Date('2026-12-26');
 const dataItaliana = (iso) =>
 	new Date(iso).toLocaleDateString('it-IT', { day: 'numeric', month: 'long' });
 
@@ -47,16 +45,19 @@ export async function GET() {
 
 	out.push('## Come prenotare', '');
 	out.push(
-		`Si prenota su WhatsApp o per telefono e si ritira in negozio. ${CONSEGNE} Per matrimoni, battesimi e comunioni si chiedono informazioni su WhatsApp indicando occasione e numero di invitati.`,
+		`Si prenota su WhatsApp o per telefono e si ritira in negozio. ${s.consegne?.trim() || CONSEGNE} Per matrimoni, battesimi e comunioni si chiedono informazioni su WhatsApp indicando occasione e numero di invitati.`,
 		'',
 	);
 
-	if (new Date() < FINE_NATALE) {
-		out.push('## Natale 2026', '');
-		out.push(`Panettone artigianale, da prenotare entro il ${dataItaliana(PRENOTA_ENTRO)}:`, '');
-		for (const g of GUSTI) out.push(`- ${g.nome}: ${g.prezzo} €`);
-		out.push('', 'Dolci delle feste:', '');
-		for (const d of FESTE) out.push(`- ${d.nome}${d.gusti ? ` (${d.gusti})` : ''}`);
+	// Natale: c'è finché nella Home c'è il blocco Natale.
+	const blokNatale = bloccoNatale(home);
+	if (blokNatale) {
+		const n = datiNatale(blokNatale);
+		out.push(`## ${n.etichetta}`, '');
+		out.push(`Panettone artigianale, da prenotare entro il ${dataItaliana(n.prenota_entro)}:`, '');
+		for (const g of n.gusti) out.push(`- ${g.nome}${g.prezzo ? `: ${g.prezzo} €` : ''}`);
+		out.push('', `${n.titolo_feste}:`, '');
+		for (const d of n.feste) out.push(`- ${d.nome}${d.gusti ? ` (${d.gusti})` : ''}`);
 		out.push('');
 	}
 

@@ -22,6 +22,7 @@ export const getStoryblokApi = storyblokInit({
 		galleria: Galleria,
 		// Durante le feste il blocco "novita" della Home mostra la sezione di Natale.
 		novita: Natale,
+		natale: Natale,
 		vassoio: Vassoio,
 	},
 	apiOptions: {

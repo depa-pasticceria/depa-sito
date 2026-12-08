@@ -5,26 +5,13 @@ import Image from 'next/image';
 import { storyblokEditable } from '@storyblok/react/rsc';
 import { useSettings } from '@/components/SettingsProvider';
 import { contattoWhatsApp } from '@/lib/analytics';
-import { GUSTI, FESTE } from '@/lib/natale';
+import { datiNatale } from '@/lib/natale';
 
 // Sezione di Natale: prende il posto del blocco "novita" finché durano le feste.
 // Si stacca dal resto del sito (scuro) con un fondo panna; il Natale è nei dettagli: il rosso della
 // box per titolo e pulsanti, il pattern delle "d" appena visibile e solo verso i bordi, lontano dai testi.
 // Niente animazioni d'ingresso: scorrendo veloce si legge tutto subito.
 const ROSSO_BOX = '#921a22';
-
-const TESTI = {
-	etichetta: 'Natale 2026',
-	titolo: ['Panettone', 'a modo mio'],
-	// "panettone artigianale" + "Roccapiemonte" nel testo visibile: è la ricerca da intercettare.
-	sottotitolo: 'Il nostro panettone artigianale in sei gusti, fatto a mano nel laboratorio di Roccapiemonte.',
-	bottone: 'Prenota il tuo panettone',
-	scadenza: 'Prenota entro domenica 20 dicembre',
-	messaggio: 'Ciao, vorrei prenotare un panettone',
-	feste: 'Per la tavola delle feste',
-	bottoneFeste: 'Prenota ora',
-	messaggioFeste: 'Ciao, vorrei prenotare i dolci di Natale',
-};
 
 function Bottone({ href, sorgente, children }) {
 	return (
@@ -68,7 +55,7 @@ function Dissolvenza({ foto, nome, sfasamento }) {
 				return (
 				<Image
 					key={src}
-					src={`/images/natale/feste/${src}`}
+					src={src}
 					alt={i === attiva ? `${nome} di Depa Pastryshop` : ''}
 					aria-hidden={i !== attiva || undefined}
 					fill
@@ -99,6 +86,8 @@ export default function Natale({ blok }) {
 	const settings = useSettings();
 	const numero = String(settings.whatsapp || '').replace(/\D/g, '');
 	const wa = (testo) => `https://wa.me/${numero}?text=${encodeURIComponent(testo)}`;
+	// Testi, gusti, prezzi e foto dal blocco "natale" di Storyblok (con i valori di riserva).
+	const d = datiNatale(blok);
 
 	return (
 		<section
@@ -132,30 +121,30 @@ export default function Natale({ blok }) {
 				{/* Panettone */}
 				<div className="px-6 md:px-10 pt-16 md:pt-24 text-center">
 					<p className="text-xs md:text-sm tracking-[0.35em] uppercase" style={{ color: ROSSO_BOX }}>
-						{TESTI.etichetta}
+						{d.etichetta}
 					</p>
 					<h2 className="mt-5 font-light leading-[0.95] text-[14vw] sm:text-7xl lg:text-8xl">
-						<span className="block">{TESTI.titolo[0]}</span>
+						<span className="block">{d.titolo}</span>
 						<span className="block" style={{ color: ROSSO_BOX }}>
-							{TESTI.titolo[1]}
+							{d.titolo_evidenza}
 						</span>
 					</h2>
 					<p className="mx-auto mt-6 max-w-xl text-lg md:text-xl font-light leading-snug text-depa-graphite/75 text-balance">
-						{TESTI.sottotitolo}
+						{d.sottotitolo}
 					</p>
 					{numero && (
 						<div className="mt-8">
-							<Bottone href={wa(TESTI.messaggio)} sorgente="natale-panettone">
-								{TESTI.bottone}
+							<Bottone href={wa(d.messaggio_whatsapp)} sorgente="natale-panettone">
+								{d.bottone}
 							</Bottone>
-							<p className="mt-3 text-xs tracking-[0.15em] uppercase text-depa-graphite/55">{TESTI.scadenza}</p>
+							<p className="mt-3 text-xs tracking-[0.15em] uppercase text-depa-graphite/55">{d.scadenza}</p>
 						</div>
 					)}
 				</div>
 
 				<ul className="mx-auto mt-10 md:mt-14 grid max-w-7xl grid-cols-2 gap-x-4 gap-y-6 px-6 md:grid-cols-3 md:px-10 lg:grid-cols-6 lg:gap-x-6">
-					{GUSTI.map((gusto, i) => (
-						<li key={gusto.src} className="group relative text-center hover:z-10">
+					{d.gusti.map((gusto, i) => (
+						<li key={gusto.id} className="group relative text-center hover:z-10">
 							{/* Da computer, al passaggio del mouse si apre l'interno del panettone, più grande */}
 							<div
 								aria-hidden
@@ -163,7 +152,7 @@ export default function Natale({ blok }) {
 							>
 								<div className="relative aspect-[4/3] overflow-hidden rounded-sm shadow-[0_30px_60px_-20px_rgba(28,27,24,0.55)] ring-1 ring-black/5">
 									<Image
-										src={`/images/natale/${gusto.dettaglio}.jpg`}
+										src={gusto.interno || gusto.foto}
 										alt=""
 										fill
 										quality={85}
@@ -180,7 +169,7 @@ export default function Natale({ blok }) {
 								}}
 							>
 								<Image
-									src={`/images/natale/${gusto.src}.jpg`}
+									src={gusto.foto}
 									alt={`Panettone artigianale ${gusto.nome}, Depa Pastryshop Roccapiemonte`}
 									fill
 									quality={90}
@@ -197,22 +186,22 @@ export default function Natale({ blok }) {
 				<div className="mx-auto mt-16 md:mt-24 max-w-4xl px-6 md:px-10">
 					<div className="mx-auto mb-12 h-px w-16 md:mb-16" style={{ backgroundColor: ROSSO_BOX }} />
 					<div className="text-center">
-						<h3 className="font-light text-4xl md:text-6xl leading-tight text-balance">{TESTI.feste}</h3>
+						<h3 className="font-light text-4xl md:text-6xl leading-tight text-balance">{d.titolo_feste}</h3>
 						<ul className="mt-5 space-y-1.5 text-base md:text-lg font-light leading-snug text-depa-graphite/75">
-							{FESTE.map((d) => (
-								<li key={d.nome}>
-									<span style={{ color: ROSSO_BOX }}>{d.nome}</span>
-									{d.gusti && <span>: {d.gusti}</span>}
+							{d.feste.map((dolce) => (
+								<li key={dolce.id}>
+									<span style={{ color: ROSSO_BOX }}>{dolce.nome}</span>
+									{dolce.gusti && <span>: {dolce.gusti}</span>}
 								</li>
 							))}
 						</ul>
 					</div>
 
 					<ul className="mt-10 md:mt-12 grid grid-cols-3 gap-2 sm:gap-4 md:gap-6">
-						{FESTE.map((d, i) => (
-							<li key={d.nome}>
-								<Dissolvenza foto={d.foto} nome={d.nome} sfasamento={i * 1200} />
-								<p className="mt-2 md:mt-3 text-center text-sm md:text-lg leading-tight">{d.nome}</p>
+						{d.feste.map((dolce, i) => (
+							<li key={dolce.id}>
+								<Dissolvenza foto={dolce.foto} nome={dolce.nome} sfasamento={i * 1200} />
+								<p className="mt-2 md:mt-3 text-center text-sm md:text-lg leading-tight">{dolce.nome}</p>
 							</li>
 						))}
 					</ul>
@@ -220,8 +209,8 @@ export default function Natale({ blok }) {
 
 				{numero && (
 					<div className="px-6 pt-12 pb-16 md:pt-14 md:pb-24 text-center">
-						<Bottone href={wa(TESTI.messaggioFeste)} sorgente="natale-dolci">
-							{TESTI.bottoneFeste}
+						<Bottone href={wa(d.messaggio_feste)} sorgente="natale-dolci">
+							{d.bottone_feste}
 						</Bottone>
 					</div>
 				)}

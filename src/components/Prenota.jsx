@@ -17,8 +17,8 @@ export default function Prenota({ blok }) {
 		const data = new FormData(event.currentTarget);
 		const apertura =
 			motivo === 'prenotazione'
-				? 'Ciao! Vorrei prenotare dei dolci.'
-				: 'Ciao! Vorrei informazioni per un evento.';
+				? blok.messaggio_prenotazione?.trim() || 'Ciao! Vorrei prenotare dei dolci.'
+				: blok.messaggio_evento?.trim() || 'Ciao! Vorrei informazioni per un evento.';
 		const testo = [
 			apertura,
 			`Nome: ${data.get('nome')}`,
@@ -79,10 +79,12 @@ export default function Prenota({ blok }) {
 								))}
 							</div>
 						)}
-						<div>
-							<p className="uppercase text-depa-black/40 mb-1">Consegne</p>
-							<p className="font-light">{CONSEGNE}</p>
-						</div>
+						{(settings.consegne || CONSEGNE) && (
+							<div>
+								<p className="uppercase text-depa-black/40 mb-1">Consegne</p>
+								<p className="font-light">{settings.consegne || CONSEGNE}</p>
+							</div>
+						)}
 						{settings.telefono && (
 							<div>
 								<p className="uppercase text-depa-black/40 mb-1">Telefono</p>
