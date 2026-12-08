@@ -20,9 +20,20 @@ const urlDellaStory = (slug) => {
 	return `${DOMINIO}/${slug.replace(/\/$/, '')}`;
 };
 
+// In alternativa alla firma: il segreto nell'indirizzo del webhook (?secret=...),
+// per quando Storyblok non mostra il campo "Webhook secret".
+const segretoNellUrl = (request, segreto) => {
+	const ricevuto = new URL(request.url).searchParams.get('secret');
+	if (!ricevuto || !segreto) return false;
+	const a = Buffer.from(ricevuto);
+	const b = Buffer.from(segreto);
+	return a.length === b.length && timingSafeEqual(a, b);
+};
+
 export async function POST(request) {
 	const corpo = await request.text();
-	if (!firmaValida(corpo, request.headers.get('webhook-signature'), process.env.STORYBLOK_WEBHOOK_SECRET)) {
+	const segreto = process.env.STORYBLOK_WEBHOOK_SECRET;
+	if (!firmaValida(corpo, request.headers.get('webhook-signature'), segreto) && !segretoNellUrl(request, segreto)) {
 		return Response.json({ ok: false }, { status: 401 });
 	}
 
