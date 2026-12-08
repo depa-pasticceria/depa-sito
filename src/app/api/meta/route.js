@@ -7,7 +7,7 @@ import { after } from 'next/server';
 const PIXEL_ID = '1481452163950884';
 const VERSIONE_API = process.env.META_API_VERSION || 'v24.0';
 
-const EVENTI = new Set(['PageView', 'Contact', 'Lead']);
+const EVENTI = new Set(['PageView', 'Contact', 'Lead', 'FindLocation']);
 const CAMPI_CUSTOM = ['content_name', 'content_category'];
 
 const DOMINI = new Set(['depapastryshop.com', 'www.depapastryshop.com']);

@@ -8,10 +8,10 @@ import MotionProvider from '@/components/MotionProvider';
 import Analytics from '@/components/Analytics';
 import { museo } from '@/lib/fonts';
 import { getSettings } from '@/lib/settings';
-import { lines } from '@/lib/utils';
 import { catalogoNatale } from '@/lib/natale';
+import { DOMINIO, bakeryJsonLd } from '@/lib/business';
 
-const domain = 'https://depapastryshop.com';
+const domain = DOMINIO;
 // Titolo e descrizione di Natale (fino al 25/12): dopo le feste tornare a
 // 'Depa Pastryshop | Pasticceria artigianale a Roccapiemonte (SA)' e alla descrizione sotto commentata.
 const title = 'Pasticceria e panettone artigianale a Roccapiemonte | Depa Pastryshop';
@@ -45,34 +45,9 @@ export const viewport = {
 export default async function RootLayout({ children }) {
 	const settings = await getSettings();
 
-	const jsonLd = {
-		'@context': 'https://schema.org',
-		'@type': 'Bakery',
-		name: settings.nome,
-		url: domain,
-		image: `${domain}/og.jpg`,
-		address: {
-			'@type': 'PostalAddress',
-			streetAddress: settings.via,
-			postalCode: '84086',
-			addressLocality: settings.citta,
-			addressRegion: settings.provincia,
-			addressCountry: 'IT',
-		},
-		telephone: settings.telefono ? `+39 ${settings.telefono}` : undefined,
-		// Orari verificati (bio Instagram, confermati da Mauro)
-		openingHoursSpecification: [
-			{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '08:00', closes: '20:00' },
-			{ '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '08:00', closes: '14:00' },
-		],
-		areaServed: lines(settings.zone_servite).map((name) => ({
-			'@type': 'City',
-			name,
-		})),
-		sameAs: [settings.instagram, settings.facebook].filter(Boolean),
-		// Panettoni e dolci delle feste: da togliere dopo Natale insieme alla sezione
-		hasOfferCatalog: catalogoNatale(domain),
-	};
+	// Dati del negozio da Storyblok (impostazioni) + lib/business.js; gli orari si leggono dal campo "orari".
+	// Panettoni e dolci delle feste: togliere hasOfferCatalog dopo Natale insieme alla sezione.
+	const jsonLd = bakeryJsonLd(settings, { hasOfferCatalog: catalogoNatale(domain) });
 
 	return (
 		<StoryblokProvider>

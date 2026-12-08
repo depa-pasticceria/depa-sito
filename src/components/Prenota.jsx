@@ -5,7 +5,8 @@ import { storyblokEditable } from '@storyblok/react/rsc';
 import { Reveal, FadeIn } from './Reveal';
 import { useSettings } from '@/components/SettingsProvider';
 import { lines } from '@/lib/utils';
-import { contattoTelefono, contattoWhatsApp } from '@/lib/analytics';
+import { contattoTelefono, contattoWhatsApp, indicazioniStradali } from '@/lib/analytics';
+import { indicazioniUrl } from '@/lib/business';
 
 export default function Prenota({ blok }) {
 	const settings = useSettings();
@@ -58,9 +59,15 @@ export default function Prenota({ blok }) {
 					<FadeIn delay={0.2} className="space-y-4 text-sm tracking-wide">
 						<div>
 							<p className="uppercase text-depa-black/40 mb-1">Indirizzo</p>
-							<p className="font-light">
+							<a
+								href={indicazioniUrl(settings)}
+								onClick={() => indicazioniStradali('indirizzo-prenota')}
+								target="_blank"
+								rel="noreferrer"
+								className="font-light underline underline-offset-4 decoration-depa-senape hover:text-depa-senape"
+							>
 								{settings.via}, {settings.citta} ({settings.provincia})
-							</p>
+							</a>
 						</div>
 						{settings.orari && (
 							<div>

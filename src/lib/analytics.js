@@ -26,3 +26,9 @@ export function contattoTelefono(sorgente) {
 	evento('generate_lead', { method: 'telefono', lead_source: sorgente });
 	metaEvento('Contact', { content_name: sorgente, content_category: 'telefono' });
 }
+
+// Indicazioni stradali verso il negozio: obiettivo del sito sono le visite in pasticceria.
+export function indicazioniStradali(sorgente) {
+	evento('click_directions', { lead_source: sorgente });
+	metaEvento('FindLocation', { content_name: sorgente });
+}

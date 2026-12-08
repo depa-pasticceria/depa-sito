@@ -1,3 +1,9 @@
+import { getSettings } from '@/lib/settings';
+import { TITOLARE, indirizzoCompleto } from '@/lib/business';
+
+// Legge indirizzo e telefoni da Storyblok: si riallinea entro un'ora (o subito, con il webhook).
+export const revalidate = 3600;
+
 export const metadata = {
 	title: 'Privacy e cookie | Depa Pastryshop',
 	description: 'Informativa sul trattamento dei dati personali e sui cookie del sito Depa Pastryshop.',
@@ -5,13 +11,6 @@ export const metadata = {
 	robots: { index: true, follow: true },
 };
 
-const TITOLARE = {
-	nome: 'DEPA di De Pascale Antonio',
-	piva: 'IT06151640650',
-	indirizzo: 'Via Calvanese, 104, 84086 Roccapiemonte (SA)',
-	telefono: '081 2596684',
-	whatsapp: '+39 346 515 7975',
-};
 
 const COOKIE = [
 	{
@@ -53,21 +52,23 @@ function Sezione({ titolo, children }) {
 	);
 }
 
-export default function Privacy() {
+export default async function Privacy() {
+	const settings = await getSettings();
+
 	return (
 		<main className="px-6 md:px-10 pt-36 pb-28">
 			<article className="mx-auto max-w-3xl">
 				<p className="text-xs tracking-[0.3em] uppercase text-depa-senape">Informativa</p>
 				<h1 className="mt-4 text-4xl md:text-5xl font-light">Privacy e cookie</h1>
 				<p className="mt-6 font-light text-depa-panna/60">
-					Ai sensi degli articoli 13 e 14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 1 dicembre 2026.
+					Ai sensi degli articoli 13 e 14 del Regolamento UE 2016/679 (GDPR). Ultimo aggiornamento: 8 dicembre 2026.
 				</p>
 
 				<Sezione titolo="Titolare del trattamento">
 					<p>
-						{TITOLARE.nome}, P.IVA {TITOLARE.piva}, con sede in {TITOLARE.indirizzo}.
+						{TITOLARE.nome}, P.IVA {TITOLARE.piva}, con sede in {indirizzoCompleto(settings)}.
 						<br />
-						Telefono {TITOLARE.telefono}, WhatsApp {TITOLARE.whatsapp}.
+						Telefono {settings.telefono}, WhatsApp {settings.whatsapp}.
 					</p>
 				</Sezione>
 
@@ -82,7 +83,7 @@ export default function Privacy() {
 						accetti i cookie, il sito usa Google Analytics per contare le visite e il Pixel di Meta, insieme alla sua API
 						Conversions, per capire quante persone arrivano dagli annunci su Facebook e Instagram e quante poi ci
 						contattano. Vengono registrate le pagine visitate e i clic sui pulsanti di contatto (WhatsApp, telefono, modulo
-						di prenotazione), con indirizzo IP, tipo di browser e i codici dei cookie indicati più sotto.
+						di prenotazione, indicazioni stradali), con indirizzo IP, tipo di browser e i codici dei cookie indicati più sotto.
 					</p>
 					<p>
 						<strong className="font-normal text-depa-panna">Richieste di prenotazione.</strong> Il modulo del sito non

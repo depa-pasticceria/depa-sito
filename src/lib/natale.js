@@ -38,7 +38,7 @@ export const FESTE = [
 
 // Catalogo per schema.org: Google collega i panettoni alla pasticceria e alla sua zona.
 export function catalogoNatale(domain) {
-	const marca = { '@type': 'Brand', name: 'Depa Pastryshop' };
+	const marca = { '@id': `${domain}/#bakery` };
 	return {
 		'@type': 'OfferCatalog',
 		name: 'Natale 2026: panettone artigianale e dolci delle feste',
