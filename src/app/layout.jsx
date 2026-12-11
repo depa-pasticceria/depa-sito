@@ -9,7 +9,7 @@ import Analytics from '@/components/Analytics';
 import { museo } from '@/lib/fonts';
 import { getSettings, storyVersion } from '@/lib/settings';
 import { getPage } from '@/lib/stories';
-import { bloccoNatale, catalogoNatale, datiNatale } from '@/lib/natale';
+import { bloccoNatale, datiNatale, menuNatale } from '@/lib/natale';
 import { DOMINIO, bakeryJsonLd } from '@/lib/business';
 
 const domain = DOMINIO;
@@ -57,7 +57,7 @@ export default async function RootLayout({ children }) {
 	// Il catalogo di Natale c'è finché nella Home c'è il blocco Natale: togliendo il blocco sparisce anche qui.
 	const home = await getPage('home', storyVersion).catch(() => null);
 	const natale = bloccoNatale(home);
-	const jsonLd = bakeryJsonLd(settings, natale ? { hasOfferCatalog: catalogoNatale(domain, datiNatale(natale)) } : {});
+	const jsonLd = bakeryJsonLd(settings, natale ? { hasMenu: menuNatale(domain, datiNatale(natale)) } : {});
 
 	return (
 		<StoryblokProvider>

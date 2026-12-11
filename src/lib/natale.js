@@ -45,37 +45,43 @@ export function datiNatale(blok) {
 	return { ...testi, gusti, feste };
 }
 
-// Catalogo per schema.org: Google collega i panettoni alla pasticceria e alla sua zona.
-export function catalogoNatale(domain, dati) {
-	const marca = { '@id': `${domain}/#bakery` };
+// Menu di Natale per schema.org (Bakery.hasMenu): Google collega i panettoni alla pasticceria e alla sua zona.
+// Si usa MenuItem e non Product: il sito non vende online, e un Product senza "offers" propri
+// genera l'errore "Snippet prodotto" in Search Console (segnalato il 2026-12-11).
+export function menuNatale(domain, dati) {
 	const assoluta = (src) => (src?.startsWith('/') ? `${domain}${src}` : src);
 	return {
-		'@type': 'OfferCatalog',
+		'@type': 'Menu',
 		name: `${dati.etichetta}: panettone artigianale e dolci delle feste`,
-		itemListElement: [
-			...dati.gusti.map((g) => ({
-				'@type': 'Offer',
-				price: g.prezzo,
-				priceCurrency: g.prezzo ? 'EUR' : undefined,
-				availability: 'https://schema.org/PreOrder',
-				priceValidUntil: dati.prenota_entro,
-				itemOffered: {
-					'@type': 'Product',
+		hasMenuSection: [
+			{
+				'@type': 'MenuSection',
+				name: 'Panettone artigianale',
+				hasMenuItem: dati.gusti.map((g) => ({
+					'@type': 'MenuItem',
 					name: `Panettone artigianale ${g.nome}`,
 					image: assoluta(g.foto),
-					brand: marca,
-				},
-			})),
-			...dati.feste.map((d) => ({
-				'@type': 'Offer',
-				itemOffered: {
-					'@type': 'Product',
+					offers: g.prezzo
+						? {
+								'@type': 'Offer',
+								price: g.prezzo,
+								priceCurrency: 'EUR',
+								availability: 'https://schema.org/PreOrder',
+								priceValidUntil: dati.prenota_entro,
+							}
+						: undefined,
+				})),
+			},
+			{
+				'@type': 'MenuSection',
+				name: 'Dolci delle feste',
+				hasMenuItem: dati.feste.map((d) => ({
+					'@type': 'MenuItem',
 					name: d.nome,
 					description: d.gusti ? `Gusti: ${d.gusti}` : undefined,
 					image: assoluta(d.foto[0]),
-					brand: marca,
-				},
-			})),
+				})),
+			},
 		],
 	};
 }
