@@ -33,13 +33,6 @@ export default async function sitemap() {
 		pagine.unshift({ url: `${DOMINIO}/`, lastModified: new Date(), changeFrequency: 'weekly', priority: 1 });
 	}
 
-	return [
-		...pagine,
-		{
-			url: `${DOMINIO}/privacy`,
-			lastModified: new Date('2026-12-08'),
-			changeFrequency: 'yearly',
-			priority: 0.1,
-		},
-	];
+	// /privacy è noindex: resta fuori dalla sitemap.
+	return pagine;
 }

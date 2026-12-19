@@ -8,7 +8,8 @@ export const metadata = {
 	title: 'Privacy e cookie | Depa Pastryshop',
 	description: 'Informativa sul trattamento dei dati personali e sui cookie del sito Depa Pastryshop.',
 	alternates: { canonical: '/privacy' },
-	robots: { index: true, follow: true },
+	// Pagina obbligatoria ma senza valore di ricerca: fuori dalla SERP, link seguiti.
+	robots: { index: false, follow: true },
 };
 
 

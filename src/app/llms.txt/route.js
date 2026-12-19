@@ -88,7 +88,6 @@ export async function GET() {
 
 	out.push('## Pagine', '');
 	out.push(`- [Home](${DOMINIO}/): prodotti, vassoio della domenica, eventi, contatti`);
-	out.push(`- [Privacy e cookie](${DOMINIO}/privacy)`);
 	out.push('');
 
 	return new Response(out.join('\n'), {
